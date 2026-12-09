@@ -4,7 +4,7 @@
 
 技术栈是 Vue 3 + Vite 前端、Node.js Serverless Functions 后端，部署到 Vercel，不用数据库。
 
-## 先看几张图
+## 预览图
 
 登录页面：
 
