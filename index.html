@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
+    <title>Cloudflare R2 Manager</title>
+    <style>
+      #global-loading {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f3f4f6;
+        z-index: 9999;
+      }
+      #global-loading .spinner {
+        width: 38px;
+        height: 38px;
+        border: 3px solid #ffedd5;
+        border-top-color: #f38020;
+        border-radius: 50%;
+        animation: global-spin 0.8s linear infinite;
+      }
+      @keyframes global-spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="global-loading"><div class="spinner"></div></div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
