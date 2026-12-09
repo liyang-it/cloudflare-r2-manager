@@ -129,7 +129,7 @@ Token 权限至少要有：对象读写、列出桶、创建/删除桶。如果�
 
    环境变量名必须是 `APP_CONFIG`，Value 直接粘贴整份 JSON。下面的 `Environments` 一般选 `Production and Preview`，这样正式环境和预览环境都能用。
 
-3. 直接部署。`api/` 会被 Vercel 识别成 Serverless Functions，`/` 是 Vue 静态页面。以后改 `APP_CONFIG` 要重新部署。
+3. 直接部署。`api/` 会被 Vercel 识别成 Serverless Functions，`/` 是 Vue 静态页面。`vercel.json` 里已经配了 SPA 回退，刷新 `/detail`、`/login` 这类前端路由不会 404。以后改 `APP_CONFIG` 要重新部署。
 
 ## CORS 这个坑
 
