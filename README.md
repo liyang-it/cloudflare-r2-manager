@@ -14,7 +14,7 @@
 
 ![首页列表](docs/screenshots/home.png)
 
-文件详情（截图里的签名链接已经打码）：
+文件详情（截图里的签名链接和域名已经打码）：
 
 ![文件详情](docs/screenshots/detail.png)
 
@@ -122,6 +122,12 @@ Token 权限至少要有：对象读写、列出桶、创建/删除桶。如果�
      }
    }
    ```
+
+   Vercel 里填的时候大概长这样，图里的配置值已经脱敏：
+
+   ![Vercel 环境变量配置](docs/screenshots/vercel-env.png)
+
+   环境变量名必须是 `APP_CONFIG`，Value 直接粘贴整份 JSON。下面的 `Environments` 一般选 `Production and Preview`，这样正式环境和预览环境都能用。
 
 3. 直接部署。`api/` 会被 Vercel 识别成 Serverless Functions，`/` 是 Vue 静态页面。以后改 `APP_CONFIG` 要重新部署。
 
