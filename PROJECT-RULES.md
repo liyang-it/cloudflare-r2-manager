@@ -15,6 +15,14 @@
 - 分片阈值与分片大小均为 5 MB（S3 兼容接口对非末片的最小要求），因此 5~10 MB 文件也能分片续传；任务元数据记录 `partSize`，历史按 10 MB 切片的任务恢复时沿用旧尺寸，避免拼接错位。
 - 文件夹重命名上限 10000 个对象，后端按 5 并发分批复制、每 1000 个对象批量删除；前端展示「正在处理」与最终处理数量，避免大目录操作时用户误以为卡死。
 - 对象预览：图片/音视频/PDF 用预签名直链；文本/代码/JSON 由 `/api/preview` 返回 JSON 包装（2 MB 上限），前端以 `<pre>` 纯文本渲染，禁止 HTML 注入。
+- 首页目录支持「列表 / 大图标」两种视图，`viewMode` 保存在 `localStorage`（`r2-view-mode`）；两种视图共用同一份 `filteredFolders` / `filteredObjects`、缩略图、选择与操作函数，新增目录交互时须同步两套渲染。
+- 外观偏好集中在 `src/prefs.js`：深/浅色主题（`r2-theme`）与显示密度（`r2-density`），通过 `document.documentElement` 的 `data-theme` / `data-density` 驱动 `src/theme.css` 的全局覆盖，在 `main.js` 挂载前初始化避免闪烁。新增页面组件时须确认深色模式覆盖。
+- 文案支持 4 种语言：`zh` / `zh_TW` / `en` / `ja`，统一在 `src/i18n.js` 维护，切换语言通过 `setLocale()` 并持久化到 `r2_locale`；`format.js` 按语言选择 Intl 区域。新增文案须四语同步。
+- 上传上限 1 TiB：分片大小按 `computePartSize()` 动态计算，确保不超过 S3 的 10000 片与单片 5 GiB 限制；`api/presign.js` 的 `listParts` 按 `PartNumberMarker` 翻页取全部分片。每批最多 20 个文件、并发 4 个，显示实时上传速度。每个文件上传成功后经 `scheduleListRefresh()` 防抖刷新当前目录，避免整批未完成时列表不更新。
+- 缩略图性能：`v-thumb` 指令 + IntersectionObserver 懒加载，仅对视口附近的图片请求预签名 URL 并下载原图；`generateThumbnail()` 用 `createImageBitmap` 缩放到 200px 后转 WebP/JPEG 缓存到 `thumbCache`（按 size + lastModified 命中），并发上限 3，超过 50 MB 的图片回退文件图标，SVG 直接用预签名 URL。切勿改回一次性为整页所有图片拉取原始预签名直链。
+- 本地图片压缩在 `src/imageCompress.js`（Canvas 编码，支持 JPEG/PNG/WebP/AVIF，浏览器不支持时回退），设置持久化在 `r2-image-compress`；压缩任务的断点续传按原文件信息匹配（`src/uploadStore.js`），恢复时重新压缩。
+- 分享链接工具在 `src/share.js`（`qrcode-generator` 生成 SVG 二维码 + Markdown/HTML 链接），首页访问链接弹窗与详情页均提供二维码/Markdown/HTML 复制。
+- PWA：`public/manifest.webmanifest` + `public/sw.js`（仅缓存静态外壳，API 不缓存），`src/pwa.js` 在仅生产环境注册 SW 并监听安装提示；图标由 `scripts/generate-icons.js` 生成。
 
 ## 硬性约定
 

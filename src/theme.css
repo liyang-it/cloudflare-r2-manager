@@ -1,0 +1,315 @@
+/**
+ * 深色模式与显示密度的全局样式覆盖。
+ * 使用 html[data-theme] / html[data-density] 驱动，选择器带 html 前缀以高于组件 scoped 样式。
+ */
+
+:root {
+  --r2-page-bg: #f8fafc;
+  --r2-card-bg: #ffffff;
+  --r2-surface: #f8fafc;
+  --r2-border: #eef2f7;
+  --r2-text: #334155;
+  --r2-text-strong: #0f172a;
+  --r2-text-muted: #64748b;
+  --r2-text-faint: #94a3b8;
+  --r2-input-bg: #ffffff;
+  --r2-hover: #fffbf7;
+  --r2-row-pad-y: 12px;
+  --r2-row-pad-x: 14px;
+  --r2-grid-gap: 14px;
+  --r2-grid-preview-h: 120px;
+  --r2-toolbar-gap: 12px;
+}
+
+html[data-theme='dark'] {
+  --r2-page-bg: #0b1220;
+  --r2-card-bg: #151f2e;
+  --r2-surface: #1b2739;
+  --r2-border: #263549;
+  --r2-text: #dbe4f0;
+  --r2-text-strong: #f1f5f9;
+  --r2-text-muted: #9fb0c6;
+  --r2-text-faint: #7c8fa8;
+  --r2-input-bg: #0f1927;
+  --r2-hover: #1e2c40;
+}
+
+html[data-density='compact'] {
+  --r2-row-pad-y: 6px;
+  --r2-row-pad-x: 10px;
+  --r2-grid-gap: 9px;
+  --r2-grid-preview-h: 92px;
+  --r2-toolbar-gap: 8px;
+}
+
+/* ===== 全局基础 ===== */
+html[data-theme='dark'] body {
+  background: var(--r2-page-bg);
+  color: var(--r2-text);
+}
+
+html[data-theme='dark'] button,
+html[data-theme='dark'] .btn,
+html[data-theme='dark'] .action-btn,
+html[data-theme='dark'] .topbar-btn,
+html[data-theme='dark'] .bucket-trigger,
+html[data-theme='dark'] .sort-box select,
+html[data-theme='dark'] .search-box,
+html[data-theme='dark'] .search-box input {
+  background: var(--r2-surface);
+  border-color: var(--r2-border);
+  color: var(--r2-text);
+}
+
+html[data-theme='dark'] button:hover,
+html[data-theme='dark'] .btn:hover,
+html[data-theme='dark'] .action-btn:hover,
+html[data-theme='dark'] .topbar-btn:hover {
+  background: var(--r2-hover);
+  border-color: #5b4633;
+}
+
+html[data-theme='dark'] .btn-primary,
+html[data-theme='dark'] .btn-primary:hover:not(:disabled),
+html[data-theme='dark'] .submit-btn,
+html[data-theme='dark'] .bucket-trigger,
+html[data-theme='dark'] .bucket-trigger:hover {
+  background: linear-gradient(135deg, #f38020, #ea580c);
+  border-color: #f38020;
+  color: #fff;
+}
+
+html[data-theme='dark'] .btn-compress-on {
+  background: #2b2118;
+  border-color: #7c4a1d;
+  color: #fdba74;
+}
+
+html[data-theme='dark'] .lang-select option {
+  background: #151f2e;
+  color: #dbe4f0;
+}
+
+html[data-theme='dark'] .detail-page .topbar-btn {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .12);
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .detail-page .url-value a {
+  color: #fb923c;
+}
+
+html[data-theme='dark'] .login-page,
+html[data-theme='dark'] .login-shell {
+  background: var(--r2-card-bg);
+}
+
+html[data-theme='dark'] .login-shell {
+  background: linear-gradient(160deg, #1e293b 0%, #151f2e 100%);
+}
+
+html[data-theme='dark'] .panel-header h2,
+html[data-theme='dark'] .input-wrap input {
+  color: var(--r2-text-strong);
+}
+
+html[data-theme='dark'] .lang-select option {
+  background: #151f2e;
+  color: #dbe4f0;
+}
+
+html[data-theme='dark'] .btn-danger,
+html[data-theme='dark'] .btn-danger:hover:not(:disabled) {
+  background: #2b1b22;
+  border-color: #7f2a2a;
+  color: #fca5a5;
+}
+
+/* ===== 首页 ===== */
+html[data-theme='dark'] .home-page,
+html[data-theme='dark'] .login-page,
+html[data-theme='dark'] .detail-page {
+  background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+}
+
+html[data-theme='dark'] .topbar {
+  background: linear-gradient(135deg, #111c2e 0%, #0a1120 100%);
+}
+
+html[data-theme='dark'] .content-card,
+html[data-theme='dark'] .panel,
+html[data-theme='dark'] .stat-chip,
+html[data-theme='dark'] .login-shell,
+html[data-theme='dark'] .card,
+html[data-theme='dark'] .bucket-menu,
+html[data-theme='dark'] .drawer {
+  background: var(--r2-card-bg);
+  border-color: var(--r2-border);
+  color: var(--r2-text);
+}
+
+html[data-theme='dark'] .page-heading h1,
+html[data-theme='dark'] .detail-header h1,
+html[data-theme='dark'] .panel-header h2,
+html[data-theme='dark'] .info-value,
+html[data-theme='dark'] .entry-name {
+  color: var(--r2-text-strong);
+}
+
+html[data-theme='dark'] .page-heading p,
+html[data-theme='dark'] .cell-muted,
+html[data-theme='dark'] .footer-info,
+html[data-theme='dark'] .stat-label,
+html[data-theme='dark'] .panel-header p,
+html[data-theme='dark'] .field label,
+html[data-theme='dark'] .breadcrumb-line,
+html[data-theme='dark'] .grid-meta {
+  color: var(--r2-text-muted);
+}
+
+html[data-theme='dark'] th,
+html[data-theme='dark'] .panel-title,
+html[data-theme='dark'] .link-section-title,
+html[data-theme='dark'] .bucket-menu-title {
+  background: var(--r2-surface);
+  color: var(--r2-text-muted);
+  border-color: var(--r2-border);
+}
+
+html[data-theme='dark'] td,
+html[data-theme='dark'] .info-item,
+html[data-theme='dark'] .info-row,
+html[data-theme='dark'] .link-section,
+html[data-theme='dark'] .table-wrap {
+  border-color: var(--r2-border);
+  color: var(--r2-text);
+}
+
+html[data-theme='dark'] tbody tr:hover td,
+html[data-theme='dark'] tr:hover td,
+html[data-theme='dark'] .grid-card:hover {
+  background: var(--r2-hover);
+}
+
+html[data-theme='dark'] .table-wrap,
+html[data-theme='dark'] .entry-grid,
+html[data-theme='dark'] .grid-card,
+html[data-theme='dark'] .upload-panel,
+html[data-theme='dark'] .upload-item,
+html[data-theme='dark'] .resume-banner,
+html[data-theme='dark'] .search-banner,
+html[data-theme='dark'] .boot-box {
+  border-color: var(--r2-border);
+}
+
+html[data-theme='dark'] .grid-card {
+  background: var(--r2-card-bg);
+}
+
+html[data-theme='dark'] .grid-card.selected {
+  background: #2a2118;
+  border-color: #f38020;
+}
+
+html[data-theme='dark'] .grid-preview,
+html[data-theme='dark'] .icon-box.file,
+html[data-theme='dark'] .icon-box.thumb,
+html[data-theme='dark'] .grid-icon.file,
+html[data-theme='dark'] .preview-box,
+html[data-theme='dark'] .upload-progress {
+  background: var(--r2-surface);
+}
+
+html[data-theme='dark'] .folder-card .grid-preview,
+html[data-theme='dark'] .go-up-card .grid-preview {
+  background: linear-gradient(180deg, #2b2118, #1e1a17);
+}
+
+html[data-theme='dark'] .icon-box.folder,
+html[data-theme='dark'] .grid-icon.folder,
+html[data-theme='dark'] .go-up-row .icon-box.folder,
+html[data-theme='dark'] .go-up-card .grid-icon.folder {
+  background: #33271a;
+  color: #f38020;
+}
+
+html[data-theme='dark'] .upload-item,
+html[data-theme='dark'] .upload-panel {
+  background: var(--r2-card-bg);
+}
+
+html[data-theme='dark'] .search-box,
+html[data-theme='dark'] .sort-box select,
+html[data-theme='dark'] .input-wrap input,
+html[data-theme='dark'] .n-input,
+html[data-theme='dark'] .n-input__input-el {
+  background: var(--r2-input-bg);
+  color: var(--r2-text);
+  border-color: var(--r2-border);
+}
+
+html[data-theme='dark'] .input-wrap input::placeholder {
+  color: var(--r2-text-faint);
+}
+
+html[data-theme='dark'] .bucket-option:hover,
+html[data-theme='dark'] .bucket-create:hover,
+html[data-theme='dark'] .drawer-nav button:hover {
+  background: var(--r2-hover);
+}
+
+html[data-theme='dark'] .empty-state,
+html[data-theme='dark'] .no-preview,
+html[data-theme='dark'] .detail-loading,
+html[data-theme='dark'] .empty-meta,
+html[data-theme='dark'] .link-tag,
+html[data-theme='dark'] .link-hint,
+html[data-theme='dark'] .info-label {
+  color: var(--r2-text-muted);
+}
+
+html[data-theme='dark'] .search-banner,
+html[data-theme='dark'] .resume-banner {
+  background: #1c2536;
+  border-color: #334155;
+  color: var(--r2-text);
+}
+
+html[data-theme='dark'] .alert-error,
+html[data-theme='dark'] .login-error {
+  background: #2b1b22;
+  border-color: #7f2a2a;
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .boot-overlay {
+  background: rgba(11, 18, 32, .86);
+}
+
+html[data-theme='dark'] .drop-overlay {
+  background: rgba(30, 22, 14, .94);
+}
+
+html[data-theme='dark'] .preview-pdf iframe {
+  background: #fff;
+}
+
+/* ===== 紧凑密度 ===== */
+html[data-density='compact'] .toolbar { gap: var(--r2-toolbar-gap); margin-bottom: 12px; }
+html[data-density='compact'] td { padding: var(--r2-row-pad-y) var(--r2-row-pad-x); }
+html[data-density='compact'] th { padding: 8px var(--r2-row-pad-x); }
+html[data-density='compact'] .icon-box { width: 26px; height: 26px; }
+html[data-density='compact'] .entry-grid { gap: var(--r2-grid-gap); padding: 10px; }
+html[data-density='compact'] .grid-preview { height: var(--r2-grid-preview-h); }
+html[data-density='compact'] .grid-icon { width: 44px; height: 44px; }
+html[data-density='compact'] .grid-icon svg { width: 24px; height: 24px; }
+html[data-density='compact'] .grid-info { padding: 7px 10px 4px; }
+html[data-density='compact'] .grid-actions { padding: 4px 8px 8px; }
+html[data-density='compact'] .info-item,
+html[data-density='compact'] .info-row { padding: 11px 16px; }
+
+/* 紧凑密度在移动端不覆盖卡片式布局的内边距 */
+@media (max-width: 760px) {
+  html[data-density='compact'] td { padding: 0; }
+}

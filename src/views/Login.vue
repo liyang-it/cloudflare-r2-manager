@@ -76,9 +76,14 @@
 
         <div class="panel-footer">
           <span>{{ t('poweredBy') }}</span>
-          <button type="button" class="lang-link" @click="toggleLocale">
-            {{ locale === 'zh' ? 'English' : '中文' }}
-          </button>
+          <div class="login-prefs">
+            <button type="button" class="lang-link" @click="toggleTheme" :title="t('toggleTheme')" :aria-label="t('toggleTheme')">
+              {{ theme === 'light' ? '☾' : '☀' }}
+            </button>
+            <select class="lang-link lang-select" v-model="locale" @change="setLocale(locale)" :title="t('language')" :aria-label="t('language')">
+              <option v-for="item in AVAILABLE_LOCALES" :key="item.code" :value="item.code">{{ item.label }}</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -88,7 +93,8 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { t, locale, toggleLocale } from '../i18n';
+import { t, locale, setLocale, AVAILABLE_LOCALES } from '../i18n';
+import { theme, toggleTheme } from '../prefs';
 import { apiError } from '../errors';
 
 const username = ref('');
@@ -366,6 +372,9 @@ async function submit() {
   padding: 0;
 }
 .lang-link:hover { text-decoration: underline; }
+.login-prefs { display: flex; align-items: center; gap: 12px; }
+.lang-select { border: none; outline: none; cursor: pointer; }
+.lang-select option { background: #fff; color: #334155; }
 
 @media (max-width: 720px) {
   .login-shell { grid-template-columns: 1fr; max-width: 400px; }

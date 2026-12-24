@@ -23,12 +23,28 @@
           </svg>
           {{ t('openInCloudflare') }}
         </button>
-        <button class="topbar-btn" @click="toggleLocale">
+        <button v-if="installPrompt" class="topbar-btn" @click="promptInstall" :title="t('installApp')">
           <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
           </svg>
-          {{ locale === 'zh' ? 'English' : '中文' }}
+          {{ t('installApp') }}
         </button>
+        <button class="topbar-btn" @click="toggleTheme" :title="t('toggleTheme')" :aria-label="t('toggleTheme')">
+          <svg v-if="theme === 'light'" viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+        </button>
+        <button class="topbar-btn" @click="toggleDensity" :title="t('toggleDensity')" :aria-label="t('toggleDensity')">
+          <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 6h16M4 12h16M4 18h16" /><path v-if="density === 'comfortable'" d="M4 9h16M4 15h16" opacity=".45" />
+          </svg>
+        </button>
+        <select class="topbar-btn lang-select" v-model="locale" @change="setLocale(locale)" :title="t('language')" :aria-label="t('language')">
+          <option v-for="item in AVAILABLE_LOCALES" :key="item.code" :value="item.code">{{ item.label }}</option>
+        </select>
         <button class="topbar-btn" @click="logout">
           <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5M21 12H9" />
@@ -64,9 +80,21 @@
             <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" /></svg>
             {{ t('openInCloudflare') }}
           </button>
+          <button @click="mobileAction(toggleTheme)">
+            <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+            {{ t('toggleTheme') }}
+          </button>
+          <button @click="mobileAction(toggleDensity)">
+            <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            {{ t('toggleDensity') }}
+          </button>
           <button @click="mobileAction(toggleLocale)">
             <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" /></svg>
-            {{ locale === 'zh' ? 'English' : '中文' }}
+            {{ localeInfo(locale).label }}
+          </button>
+          <button v-if="installPrompt" @click="mobileAction(promptInstall)">
+            <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+            {{ t('installApp') }}
           </button>
           <button @click="mobileAction(logout)">
             <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5M21 12H9" /></svg>
@@ -141,6 +169,13 @@
               </svg>
               {{ t('addFolder') }}
             </button>
+            <button class="btn" :class="{ 'btn-compress-on': compressSettings.enabled }" @click="openCompressionSettings" :title="t('imageCompression')">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" />
+              </svg>
+              {{ t('imageCompression') }}
+              <span v-if="compressSettings.enabled" class="compress-on-dot"></span>
+            </button>
             <button class="btn" :disabled="selected.size === 0" @click="handleBatchDownload">
               <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
@@ -182,6 +217,21 @@
             <button class="btn refresh-btn" @click="refreshList" :title="t('refresh')" :aria-label="t('refresh')">
               <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
+              </svg>
+            </button>
+            <button
+              class="btn view-toggle"
+              @click="toggleViewMode"
+              :title="viewMode === 'list' ? t('viewGrid') : t('viewList')"
+              :aria-label="`${t('switchView')}：${viewMode === 'list' ? t('viewGrid') : t('viewList')}`"
+              :aria-pressed="viewMode === 'grid'"
+            >
+              <svg v-if="viewMode === 'list'" viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <svg v-else viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
               </svg>
             </button>
             <div class="breadcrumb" ref="breadcrumbRef">
@@ -292,7 +342,10 @@
                 </div>
                 <div class="upload-line upload-status-line">
                   <span class="upload-status" role="status" aria-live="polite">{{ uploadStatusText(item) }}</span>
-                  <span v-if="item.status === 'uploading' || item.status === 'signing'" class="upload-percent">{{ item.progress }}%</span>
+                  <span class="upload-rate">
+                    <span v-if="item.status === 'uploading'" class="upload-speed">{{ formatSpeed(item.speed) }}</span>
+                    <span v-if="item.status === 'uploading' || item.status === 'signing'" class="upload-percent">{{ item.progress }}%</span>
+                  </span>
                 </div>
               </div>
               <div class="upload-controls">
@@ -346,6 +399,7 @@
         </div>
 
         <div class="table-wrap">
+          <template v-if="viewMode === 'list'">
           <table class="entry-table">
             <thead class="desktop-only">
               <tr>
@@ -432,8 +486,9 @@
                     />
                   </td>
                   <td class="name-cell">
-                    <span v-if="isImage(obj.key) && thumbnails[obj.key]" class="icon-box thumb">
-                      <img :src="thumbnails[obj.key]" :alt="displayName(obj.key)" @error="onThumbError(obj.key)" />
+                    <span v-if="isImage(obj.key)" v-thumb="obj.key" class="icon-box thumb">
+                      <img v-if="thumbnails[obj.key]" :src="thumbnails[obj.key]" :alt="displayName(obj.key)" @error="onThumbError(obj.key)" />
+                      <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
                     </span>
                     <span v-else class="icon-box file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg></span>
                     <a class="entry-name entry-link" href="#" @click.prevent="openDetail(obj.key)">{{ displayName(obj.key) }}</a>
@@ -458,6 +513,112 @@
               </template>
             </tbody>
           </table>
+          </template>
+
+          <div v-else class="entry-grid">
+            <div v-if="loading" class="grid-loading">
+              <svg class="spin" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="#f38020" stroke-width="3" opacity=".25" />
+                <path d="M12 2a10 10 0 0 1 10 10" stroke="#f38020" stroke-width="3" stroke-linecap="round" />
+              </svg>
+              {{ t('loading') }}
+            </div>
+            <template v-else>
+              <div
+                v-if="prefix && !searchQuery"
+                class="grid-card go-up-card"
+                role="button"
+                tabindex="0"
+                @click="goUp"
+                @keydown.enter.prevent="goUp"
+                @keydown.space.prevent="goUp"
+              >
+                <div class="grid-preview">
+                  <span class="grid-icon folder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" /></svg></span>
+                </div>
+                <div class="grid-info">
+                  <span class="grid-name">{{ t('goUp') }}</span>
+                  <span class="grid-meta">—</span>
+                </div>
+              </div>
+              <div
+                v-for="folder in filteredFolders"
+                :key="folder"
+                class="grid-card folder-card"
+                role="button"
+                tabindex="0"
+                @click="enterFolder(folder)"
+                @keydown.enter.prevent="enterFolder(folder)"
+                @keydown.space.prevent="enterFolder(folder)"
+              >
+                <div class="grid-preview">
+                  <span class="grid-icon folder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" /></svg></span>
+                </div>
+                <div class="grid-info">
+                  <span class="grid-name" :title="displayName(folder)">{{ displayName(folder) }}</span>
+                  <span class="grid-meta">{{ t('folders') }}</span>
+                </div>
+                <div class="grid-actions">
+                  <button
+                    class="action-btn"
+                    :aria-label="`${t('renameFolder')} ${displayName(folder)}`"
+                    :title="t('renameFolder')"
+                    @click.stop="handleRenameFolder(folder)"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+                  </button>
+                  <button
+                    class="action-btn danger"
+                    :aria-label="`${t('delete')} ${displayName(folder)}`"
+                    :title="t('delete')"
+                    @click.stop="handleDeleteFolder(folder)"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div
+                v-for="obj in filteredObjects"
+                :key="obj.key"
+                class="grid-card object-card"
+                :class="{ selected: selected.has(obj.key) }"
+              >
+                <div class="grid-preview">
+                  <label class="grid-check" @click.stop>
+                    <input
+                      type="checkbox"
+                      :checked="selected.has(obj.key)"
+                      :aria-label="displayName(obj.key)"
+                      @change="toggle(obj.key)"
+                    />
+                  </label>
+                  <span v-if="isImage(obj.key)" v-thumb="obj.key" class="grid-thumb">
+                    <img v-if="thumbnails[obj.key]" :src="thumbnails[obj.key]" :alt="displayName(obj.key)" @error="onThumbError(obj.key)" />
+                    <span v-else class="grid-icon file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg></span>
+                  </span>
+                  <span v-else class="grid-icon file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg></span>
+                </div>
+                <div class="grid-info">
+                  <a class="grid-name entry-link" href="#" :title="displayName(obj.key)" @click.prevent="openDetail(obj.key)">{{ displayName(obj.key) }}</a>
+                  <span class="grid-meta">{{ formatSize(obj.size) }} · {{ formatTime(obj.lastModified) }}</span>
+                </div>
+                <div class="grid-actions">
+                  <button class="action-btn" @click="openAccessLinks(obj.key)" :title="t('accessLinks')" :aria-label="`${t('accessLinks')} ${displayName(obj.key)}`">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5" /></svg>
+                  </button>
+                  <button class="action-btn" @click="handleDownload(obj.key)" :title="t('download')" :aria-label="`${t('download')} ${displayName(obj.key)}`">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
+                  </button>
+                  <button class="action-btn" @click="handleCopyMove(obj.key)" :title="t('copyMove')" :aria-label="`${t('copyMove')} ${displayName(obj.key)}`">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                  </button>
+                  <button class="action-btn" @click="handleRename(obj.key)" :title="t('rename')" :aria-label="`${t('rename')} ${displayName(obj.key)}`">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
 
           <div v-if="!loading && filteredFolders.length === 0 && filteredObjects.length === 0" class="empty-state">
             <div class="empty-illustration">
@@ -486,11 +647,15 @@
 import { computed, h, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { NCheckbox, NInput } from 'naive-ui';
 import { useRoute, useRouter } from 'vue-router';
-import { t, locale, toggleLocale } from '../i18n';
+import { t, locale, toggleLocale, setLocale, AVAILABLE_LOCALES, localeInfo } from '../i18n';
+import { theme, density, toggleTheme, toggleDensity } from '../prefs';
+import { installPrompt, promptInstall } from '../pwa';
 import { apiError } from '../errors';
 import { formatDateTime } from '../format';
 import { dialog, message } from '../ui';
 import { loadTasks, saveTasks, matchFile } from '../uploadStore';
+import { loadCompressSettings, saveCompressSettings, compressImage, isCompressibleImage } from '../imageCompress';
+import { qrDataUrl, markdownLink, htmlLink } from '../share';
 
 const router = useRouter();
 const route = useRoute();
@@ -504,8 +669,21 @@ const accountId = ref('');
 const currentBucket = ref('');
 const showBucketMenu = ref(false);
 const showMobileMenu = ref(false);
+const compressSettings = ref(loadCompressSettings());
 const breadcrumbRef = ref(null);
 const thumbnails = ref({});
+// 缩略图会话缓存：目录/视图切换时复用已生成的微调图，避免重复下载原图。
+const thumbCache = new Map();
+const thumbUrls = new Map();
+const thumbQueue = [];
+const thumbQueued = new Set();
+let thumbActive = 0;
+let thumbObserver = null;
+let thumbSeq = 0;
+let listRefreshTimer = null;
+const THUMB_CONCURRENCY = 3;
+const THUMB_EDGE = 200;
+const THUMB_MAX_BYTES = 50 * 1024 * 1024;
 const prefix = ref('');
 // 搜索输入与已提交关键词分离：输入防抖后才触发全桶检索，避免逐字请求。
 const SEARCH_PAGE_SIZE = 200;
@@ -516,6 +694,15 @@ const searchHasMore = ref(false);
 const searchScanTruncated = ref(false);
 const sortBy = ref('');
 const order = ref('asc');
+// 视图模式持久化到 localStorage，刷新后保持用户选择。
+const VIEW_MODE_KEY = 'r2-view-mode';
+const viewMode = ref((() => {
+  try {
+    return localStorage.getItem(VIEW_MODE_KEY) === 'grid' ? 'grid' : 'list';
+  } catch {
+    return 'list';
+  }
+})());
 let searchTimer = null;
 const data = ref(emptyData());
 const cursorStack = ref([]);
@@ -556,11 +743,14 @@ const filteredFolders = computed(() => data.value.folders || []);
 const filteredObjects = computed(() => data.value.objects || []);
 
 const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif', 'svg', 'ico'];
-const MAX_UPLOAD_FILES = 5;
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024 * 1024;
+const MAX_UPLOAD_FILES = 20;
+const MAX_CONCURRENT_UPLOADS = 4;
+const MAX_UPLOAD_BYTES = 1024 * 1024 * 1024 * 1024; // 1 TiB
 // 5 MB 是 S3 兼容接口允许的最小分片大小；降到 5 MB 后 5~10 MB 文件也能分片续传。
 const MULTIPART_THRESHOLD = 5 * 1024 * 1024;
 const MULTIPART_PART_SIZE = 5 * 1024 * 1024;
+const MAX_MULTIPART_PARTS = 10000;
+const MAX_PART_BYTES = 5 * 1024 * 1024 * 1024; // S3 单分片上限 5 GiB
 // 历史任务的 parts 按 10 MB 切片编号，恢复时必须沿用旧尺寸，否则会拼错对象。
 const LEGACY_MULTIPART_PART_SIZE = 10 * 1024 * 1024;
 const MAX_ZIP_FILES = 100;
@@ -591,38 +781,164 @@ function onBeforeUnload(e) {
   return '';
 }
 
-/** 缩略图加载失败时回退为文件图标。 */
+/** 缩略图加载失败时回退为文件图标，并清理缓存。 */
 function onThumbError(key) {
   delete thumbnails.value[key];
+  thumbCache.delete(key);
 }
 
-/** 批量请求内联预签名 URL 作为图片缩略图。 */
-async function loadThumbnails(objects) {
+/** 批量为图片请求内联预签名 URL（仅签名，不下载图片本体）。 */
+async function loadThumbnailUrls(objects) {
   const images = objects.filter((o) => isImage(o.key));
+  const seq = ++thumbSeq;
+  thumbUrls.clear();
+  thumbQueue.length = 0;
+  thumbQueued.clear();
+  // 优先恢复会话缓存中已生成的缩略图，避免再次下载与解码原图。
+  const next = {};
+  images.forEach((obj) => {
+    const cached = thumbCache.get(obj.key);
+    if (cached && cached.size === obj.size && cached.lastModified === obj.lastModified) {
+      next[obj.key] = cached.dataUrl;
+    }
+  });
+  thumbnails.value = next;
   if (images.length === 0) return;
-  // 缩略图走预签名直链，避免 SERVERLESS 响应体限制拖垮列表页。
   try {
-    const res = await fetch('/api/presign', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        bucket: currentBucket.value,
-        keys: images.map((item) => item.key),
-        operation: 'get',
-        disposition: 'inline',
-      }),
-    });
-    if (!res.ok) return;
-    const json = await res.json();
-    const next = {};
-    images.forEach((obj, index) => {
-      if (json.urls?.[index]) next[obj.key] = json.urls[index];
-    });
-    thumbnails.value = { ...thumbnails.value, ...next };
+    // 单次最多 100 个 key，分批签名。
+    for (let i = 0; i < images.length; i += 100) {
+      const chunk = images.slice(i, i + 100);
+      const res = await fetch('/api/presign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bucket: currentBucket.value,
+          keys: chunk.map((item) => item.key),
+          operation: 'get',
+          disposition: 'inline',
+        }),
+      });
+      if (seq !== thumbSeq) return;
+      if (!res.ok) return;
+      const json = await res.json();
+      chunk.forEach((obj, index) => {
+        if (json.urls?.[index]) thumbUrls.set(obj.key, json.urls[index]);
+      });
+    }
+    // 浏览器不支持 IntersectionObserver 时退化为直接入队（仍受并发限制）。
+    if (!ensureThumbObserver()) {
+      images.forEach((obj) => {
+        if (!thumbnails.value[obj.key]) enqueueThumb(obj.key);
+      });
+    }
   } catch {
-    // 缩略图失败不影响列表可用性，保留文件图标即可。
+    // 签名失败不影响列表可用性，保留文件图标即可。
   }
 }
+
+/** 下载单张图片并在浏览器内缩放为小缩略图，结果写入会话缓存。 */
+async function generateThumbnail(key) {
+  const seq = thumbSeq;
+  let url = thumbUrls.get(key);
+  // 预签名请求可能仍在途中，短暂等待其就绪。
+  for (let i = 0; !url && i < 8; i += 1) {
+    if (seq !== thumbSeq) return;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    url = thumbUrls.get(key);
+  }
+  const obj = data.value.objects.find((item) => item.key === key);
+  if (!url || !obj || seq !== thumbSeq) return;
+  // SVG 是矢量小图，直接使用预签名 URL 即可。
+  if (/\.svg$/i.test(key)) {
+    thumbnails.value = { ...thumbnails.value, [key]: url };
+    return;
+  }
+  // 超大文件不下载生成缩略图，避免长时间占用带宽与内存。
+  if (obj.size > THUMB_MAX_BYTES) return;
+  const res = await fetch(url);
+  if (!res.ok || seq !== thumbSeq) return;
+  const blob = await res.blob();
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(blob, { resizeWidth: THUMB_EDGE });
+  } catch {
+    bitmap = await createImageBitmap(blob);
+  }
+  try {
+    const w = bitmap.width;
+    const h = bitmap.height;
+    const scale = Math.min(1, THUMB_EDGE / Math.max(w, h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/webp', 0.72);
+    const finalUrl = dataUrl.startsWith('data:image/webp') ? dataUrl : canvas.toDataURL('image/jpeg', 0.72);
+    thumbCache.set(key, { size: obj.size, lastModified: obj.lastModified, dataUrl: finalUrl });
+    if (seq === thumbSeq) thumbnails.value = { ...thumbnails.value, [key]: finalUrl };
+  } finally {
+    bitmap.close?.();
+  }
+}
+
+/** 按并发上限消费缩略图生成队列。 */
+function pumpThumbQueue() {
+  while (thumbActive < THUMB_CONCURRENCY && thumbQueue.length) {
+    const key = thumbQueue.shift();
+    thumbActive += 1;
+    generateThumbnail(key)
+      .catch(() => {})
+      .finally(() => {
+        thumbActive -= 1;
+        thumbQueued.delete(key);
+        pumpThumbQueue();
+      });
+  }
+}
+
+/** 将可见图片加入缩略图生成队列。 */
+function enqueueThumb(key) {
+  if (thumbnails.value[key] || thumbQueued.has(key)) return;
+  thumbQueued.add(key);
+  thumbQueue.push(key);
+  pumpThumbQueue();
+}
+
+/** 惰性创建 IntersectionObserver，确保指令挂载时观察者已就绪。 */
+function ensureThumbObserver() {
+  if (thumbObserver || typeof IntersectionObserver === 'undefined') return thumbObserver;
+  thumbObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const key = entry.target.dataset.thumbKey;
+        thumbObserver.unobserve(entry.target);
+        if (key) enqueueThumb(key);
+      }
+    },
+    { rootMargin: '250px 0px' }
+  );
+  return thumbObserver;
+}
+
+/** 局部指令：元素进入视口附近时才请求缩略图。 */
+const vThumb = {
+  mounted(el, binding) {
+    el.dataset.thumbKey = binding.value;
+    ensureThumbObserver()?.observe(el);
+  },
+  updated(el, binding) {
+    if (el.dataset.thumbKey !== binding.value) {
+      thumbObserver?.unobserve(el);
+      el.dataset.thumbKey = binding.value;
+      ensureThumbObserver()?.observe(el);
+    }
+  },
+  unmounted(el) {
+    thumbObserver?.unobserve(el);
+    delete el.dataset.thumbKey;
+  },
+};
 
 /** 根据当前目录或搜索模式生成对象展示名称。 */
 function displayName(key) {
@@ -638,7 +954,23 @@ function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-  return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`;
+  if (bytes < 1024 * 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`;
+  return `${(bytes / (1024 * 1024 * 1024 * 1024)).toFixed(2)} TB`;
+}
+
+/** 把字节/秒格式化为可读上传速度。 */
+function formatSpeed(bytesPerSec) {
+  if (!bytesPerSec || bytesPerSec <= 0) return '';
+  return `${formatSize(bytesPerSec)}/s`;
+}
+
+/** 按文件大小动态计算分片大小，保证分片数不超过 10000 且单片不超过 5 GiB。 */
+function computePartSize(size) {
+  const minByCount = Math.ceil(size / MAX_MULTIPART_PARTS);
+  const partSize = Math.max(MULTIPART_PART_SIZE, minByCount);
+  // 取整到 1 MB，避免奇怪的碎片尺寸。
+  const aligned = Math.ceil(partSize / (1024 * 1024)) * (1024 * 1024);
+  return Math.min(aligned, MAX_PART_BYTES);
 }
 
 /** 按当前语言格式化修改时间。 */
@@ -655,7 +987,6 @@ async function load(p, cursor, append = false) {
   if (!append) {
     data.value = emptyData();
     selected.value = new Set();
-    thumbnails.value = {};
     searchOffset.value = 0;
   }
   try {
@@ -692,7 +1023,7 @@ async function load(p, cursor, append = false) {
     }
     searchHasMore.value = Boolean(json.hasMore);
     searchScanTruncated.value = Boolean(json.scanTruncated);
-    loadThumbnails(json.objects || []);
+    loadThumbnailUrls(json.objects || []);
   } catch (e) {
     if (seq !== loadSeq) return;
     error.value = e.message;
@@ -738,6 +1069,16 @@ function applySort() {
 function toggleSortOrder() {
   order.value = order.value === 'asc' ? 'desc' : 'asc';
   applySort();
+}
+
+/** 在列表与大图标视图之间切换并持久化。 */
+function toggleViewMode() {
+  viewMode.value = viewMode.value === 'list' ? 'grid' : 'list';
+  try {
+    localStorage.setItem(VIEW_MODE_KEY, viewMode.value);
+  } catch {
+    // 隐私模式下忽略存储失败，不影响当前会话切换。
+  }
 }
 
 watch(searchDraft, () => {
@@ -1243,6 +1584,8 @@ onMounted(async () => {
 onUnmounted(() => {
   document.removeEventListener('click', onDocumentClick);
   window.removeEventListener('beforeunload', onBeforeUnload);
+  thumbObserver?.disconnect();
+  clearTimeout(listRefreshTimer);
 });
 
 /** 进入指定文件夹。 */
@@ -1433,15 +1776,26 @@ function putBlobWithProgress(url, blob, item, completedBytes, controller, conten
     /** 上传结束后移除中止监听，避免重复触发。 */
     const cleanup = () => controller.signal.removeEventListener('abort', onAbort);
 
+    // 以 600ms 滑动窗口估算实时速度，兼顾平滑与响应性。
+    let lastLoaded = 0;
+    let lastTime = performance.now();
     xhr.upload.onprogress = (e) => {
       if (!e.lengthComputable) return;
       item.progress = Math.min(
         99,
         Math.max(0, Math.round(((completedBytes + e.loaded) / item.size) * 100))
       );
+      const now = performance.now();
+      const elapsed = now - lastTime;
+      if (elapsed >= 600) {
+        item.speed = Math.max(0, Math.round(((e.loaded - lastLoaded) / elapsed) * 1000));
+        lastLoaded = e.loaded;
+        lastTime = now;
+      }
     };
     xhr.onload = () => {
       cleanup();
+      item.speed = 0;
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve({ etag: xhr.getResponseHeader('ETag') || '' });
       } else {
@@ -1450,14 +1804,23 @@ function putBlobWithProgress(url, blob, item, completedBytes, controller, conten
     };
     xhr.onerror = () => {
       cleanup();
+      item.speed = 0;
       reject(new Error(t('uploadCorsFailed', { name: item.name })));
     };
     xhr.onabort = () => {
       cleanup();
+      item.speed = 0;
       reject(new DOMException('Aborted', 'AbortError'));
     };
     xhr.send(blob);
   });
+}
+
+/** 有文件上传成功后防抖刷新当前目录，避免逐个文件触发大量列表请求。 */
+function scheduleListRefresh(bucket, targetPrefix) {
+  if (bucket !== currentBucket.value || targetPrefix !== prefix.value) return;
+  clearTimeout(listRefreshTimer);
+  listRefreshTimer = setTimeout(() => load(prefix.value), 350);
 }
 
 /** 执行单个文件上传，按大小选择单次 PUT 或分片上传。 */
@@ -1479,8 +1842,8 @@ async function uploadOne(file, item) {
           contentType: file.type || 'application/octet-stream',
         });
         item.uploadId = created.uploadId;
-        item.partSize = MULTIPART_PART_SIZE;
-        partSize = MULTIPART_PART_SIZE;
+        partSize = computePartSize(file.size);
+        item.partSize = partSize;
         item.parts = [];
         item.completedBytes = 0;
       }
@@ -1541,6 +1904,8 @@ async function uploadOne(file, item) {
     }
     item.progress = 100;
     item.status = 'success';
+    // 单个文件上传成功即防抖刷新列表，让用户不必等待整批全部完成。
+    scheduleListRefresh(item.bucket, item.targetPrefix);
   } catch (e) {
     if (e?.name === 'AbortError') {
       if (item.status !== 'cancelled') item.status = 'paused';
@@ -1614,9 +1979,14 @@ async function handleResumePick(event) {
   resumeTargetId.value = null;
   let matched = 0;
   for (const item of targets) {
-    const file = files.find((candidate) => matchFile(item, candidate));
-    if (!file) continue;
+    const original = files.find((candidate) => matchFile(item, candidate));
+    if (!original) continue;
     matched += 1;
+    let file = original;
+    if (item.compressed) {
+      const out = await compressImage(original, compressSettings.value);
+      if (out) file = out.file;
+    }
     await resumeWithFile(item, file);
   }
   if (matched === 0) message.error(t('resumeFileNotMatched'));
@@ -1764,6 +2134,130 @@ function confirmOverwrite(names) {
   return confirmDialog(t('overwriteTitle'), t('overwriteConfirm', { names: names.join(', ') }));
 }
 
+/** 以固定并发度执行任务列表，避免一次发起过多 XHR 拖垮浏览器。 */
+async function runWithConcurrency(tasks, limit) {
+  const results = new Array(tasks.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(limit, tasks.length) }, async () => {
+    while (cursor < tasks.length) {
+      const index = cursor++;
+      try {
+        results[index] = { status: 'fulfilled', value: await tasks[index]() };
+      } catch (e) {
+        results[index] = { status: 'rejected', reason: e };
+      }
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+/** 打开本地图片压缩设置弹窗。 */
+function openCompressionSettings() {
+  const state = reactive({ ...compressSettings.value });
+  const sizes = [0, 1920, 1280, 800];
+  const formats = ['auto', 'image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+  dialog.create({
+    title: t('imageCompression'),
+    content: () =>
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px' } }, [
+        h('div', { style: { color: '#64748b', fontSize: '12px', lineHeight: '1.5' } }, t('imageCompressionHint')),
+        h('label', { style: { display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' } }, [
+          h(NCheckbox, {
+            checked: state.enabled,
+            'onUpdate:checked': (v) => { state.enabled = v; },
+          }),
+          t('compressEnabled'),
+        ]),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, [
+          h('span', { style: { width: '72px', flexShrink: '0' } }, t('compressFormat')),
+          h(
+            'select',
+            {
+              value: state.format,
+              onChange: (e) => { state.format = e.target.value; },
+              style: { flex: '1', padding: '6px 8px', borderRadius: '8px', border: '1px solid #e2e8f0' },
+            },
+            formats.map((f) =>
+              h('option', { value: f }, f === 'auto' ? t('compressFormatAuto') : f.split('/')[1].toUpperCase())
+            )
+          ),
+        ]),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, [
+          h('span', { style: { width: '72px', flexShrink: '0' } }, t('compressQuality')),
+          h('input', {
+            type: 'range',
+            min: '0.3',
+            max: '1',
+            step: '0.05',
+            value: String(state.quality),
+            onInput: (e) => { state.quality = Number(e.target.value); },
+            style: { flex: '1' },
+          }),
+          h('span', { style: { width: '40px', textAlign: 'right' } }, `${Math.round(state.quality * 100)}%`),
+        ]),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, [
+          h('span', { style: { width: '72px', flexShrink: '0' } }, t('compressMaxSize')),
+          h(
+            'select',
+            {
+              value: String(state.maxDimension),
+              onChange: (e) => { state.maxDimension = Number(e.target.value); },
+              style: { flex: '1', padding: '6px 8px', borderRadius: '8px', border: '1px solid #e2e8f0' },
+            },
+            sizes.map((s) => h('option', { value: String(s) }, s ? `${s}px` : t('compressOriginalSize')))
+          ),
+        ]),
+      ]),
+    positiveText: t('save'),
+    negativeText: t('cancel'),
+    onPositiveClick: () => {
+      compressSettings.value = { ...state };
+      saveCompressSettings(compressSettings.value);
+      if (state.enabled && state.format === 'image/avif') {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        if (!canvas.toDataURL('image/avif').startsWith('data:image/avif')) {
+          message.warning(t('imageCompressAvifUnsupported'));
+        }
+      }
+    },
+  });
+}
+
+/** 上传前按需在浏览器本地压缩图片，返回实际要上传的文件与节省字节数。 */
+async function prepareUploadFiles(files) {
+  const settings = compressSettings.value;
+  if (!settings.enabled) {
+    return { files, savedBytes: 0, compressedCount: 0 };
+  }
+  const results = await runWithConcurrency(
+    files.map((file) => async () => {
+      if (!isCompressibleImage(file)) return { file, savedBytes: 0 };
+      const out = await compressImage(file, settings);
+      return out
+        ? { file: out.file, source: file, savedBytes: out.savedBytes }
+        : { file, savedBytes: 0 };
+    }),
+    MAX_CONCURRENT_UPLOADS
+  );
+  return results.reduce(
+    (acc, result) => {
+      const entry = result.status === 'fulfilled' ? result.value : { file: undefined };
+      const file = entry.file;
+      if (!file) return acc;
+      acc.files.push(file);
+      acc.sources.push(entry.source || null);
+      if (entry.savedBytes > 0) {
+        acc.savedBytes += entry.savedBytes;
+        acc.compressedCount += 1;
+      }
+      return acc;
+    },
+    { files: [], sources: [], savedBytes: 0, compressedCount: 0 }
+  );
+}
+
 /** 检查同名冲突并把文件加入上传队列。 */
 async function startUpload(selectedFiles) {
   if (!selectedFiles.length) return;
@@ -1781,14 +2275,21 @@ async function startUpload(selectedFiles) {
   error.value = '';
   uploading.value = true;
   try {
-    const existing = await findExistingFiles(bucket, targetPrefix, selectedFiles);
+    const prepared = await prepareUploadFiles(selectedFiles);
+    const files = prepared.files;
+    const sources = prepared.sources;
+    if (prepared.compressedCount) {
+      message.success(t('compressSaved', { count: prepared.compressedCount, saved: formatSize(prepared.savedBytes) }));
+    }
+    const existing = await findExistingFiles(bucket, targetPrefix, files);
     if (existing.length) {
       const proceed = await confirmOverwrite(existing);
       if (!proceed) return;
     }
 
-    const batch = selectedFiles.map((file) => {
+    const batch = files.map((file, index) => {
       const id = ++uploadSeq;
+      const source = sources[index];
       uploadFiles.set(id, file);
       return reactive({
         id,
@@ -1798,6 +2299,7 @@ async function startUpload(selectedFiles) {
         type: file.type || '',
         createdAt: Date.now(),
         progress: 0,
+        speed: 0,
         status: 'pending',
         error: '',
         bucket,
@@ -1807,15 +2309,22 @@ async function startUpload(selectedFiles) {
         partSize: 0,
         parts: [],
         completedBytes: 0,
+        compressed: Boolean(source),
+        sourceName: source?.name || '',
+        sourceSize: source?.size || 0,
+        sourceLastModified: source?.lastModified || 0,
       });
     });
     uploadQueue.value = [...uploadQueue.value, ...batch];
-    const results = await Promise.allSettled(
-      batch.map((item, index) => uploadOne(selectedFiles[index], item))
+    const results = await runWithConcurrency(
+      batch.map((item, index) => () => uploadOne(files[index], item)),
+      MAX_CONCURRENT_UPLOADS
     );
     const failed = results.filter((result) => result.status === 'rejected').length;
     if (failed === 0) message.success(t('uploadSuccess'));
     else message.error(t('uploadBatchFailed', { count: failed }));
+    // 取消防抖定时器并做一次最终刷新，避免与逐文件刷新重复请求。
+    clearTimeout(listRefreshTimer);
     if (prefix.value === targetPrefix) await load(targetPrefix);
   } catch (e) {
     message.error(e.message);
@@ -1900,8 +2409,52 @@ async function fetchS3Url(key) {
   return json.url;
 }
 
-/** 构造一行可复制的访问链接。 */
-function accessLinkRow(tag, url) {
+/** 弹窗展示单个链接的二维码。 */
+function openQrDialog(url, name) {
+  const dataUrl = qrDataUrl(url);
+  dialog.create({
+    title: t('shareQr'),
+    content: () =>
+      h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' } }, [
+        h('div', { style: { fontSize: '12px', color: '#64748b', wordBreak: 'break-all', textAlign: 'center' } }, name),
+        dataUrl
+          ? h('img', {
+              src: dataUrl,
+              alt: t('shareQr'),
+              style: { width: '220px', height: '220px', background: '#fff', padding: '8px', borderRadius: '10px', border: '1px solid #e2e8f0' },
+            })
+          : h('div', { style: { color: '#dc2626' } }, t('qrTitle')),
+        h('div', { style: { fontSize: '11px', color: '#94a3b8', wordBreak: 'break-all', textAlign: 'center' } }, url),
+      ]),
+    positiveText: t('qrClose'),
+    showIcon: false,
+  });
+}
+
+/** 构造一行可复制/分享的访问链接。 */
+function accessLinkRow(tag, url, name) {
+  const label = name || url;
+  const miniBtn = (title, text, onClick) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        title,
+        'aria-label': title,
+        onClick,
+        style: {
+          flexShrink: '0',
+          border: 'none',
+          background: 'none',
+          color: '#94a3b8',
+          cursor: 'pointer',
+          fontSize: '12px',
+          padding: '2px 4px',
+          whiteSpace: 'nowrap',
+        },
+      },
+      text
+    );
   return h(
     'div',
     {
@@ -1909,17 +2462,14 @@ function accessLinkRow(tag, url) {
       style: {
         display: 'flex',
         alignItems: 'center',
+        flexWrap: 'wrap',
         gap: '8px',
         padding: '9px 0',
         borderBottom: '1px solid #f1f5f9',
       },
     },
     [
-      h(
-        'span',
-        { style: { flexShrink: '0', fontSize: '11px', color: '#94a3b8' } },
-        tag
-      ),
+      h('span', { style: { flexShrink: '0', fontSize: '11px', color: '#94a3b8' } }, tag),
       h(
         'a',
         {
@@ -1937,25 +2487,10 @@ function accessLinkRow(tag, url) {
         },
         url
       ),
-      h(
-        'button',
-        {
-          type: 'button',
-          title: t('copyUrl'),
-          'aria-label': t('copyUrl'),
-          onClick: () => copyText(url),
-          style: {
-            flexShrink: '0',
-            border: 'none',
-            background: 'none',
-            color: '#94a3b8',
-            cursor: 'pointer',
-            fontSize: '14px',
-            padding: '2px 4px',
-          },
-        },
-        '⧉'
-      ),
+      miniBtn(t('shareQr'), '▣', () => openQrDialog(url, label)),
+      miniBtn(t('copyMarkdown'), 'MD', () => copyText(markdownLink(label, url))),
+      miniBtn(t('copyHtml'), 'HTML', () => copyText(htmlLink(label, url))),
+      miniBtn(t('copyUrl'), '⧉', () => copyText(url)),
     ]
   );
 }
@@ -1983,12 +2518,13 @@ async function openAccessLinks(key) {
     loadingMsg.destroy();
   }
 
+  const displayNameText = displayName(key);
   const customRows = domains.length
-    ? domains.map((domain) => accessLinkRow(t('linkTagCustomDomain'), buildAccessUrl(domain, key)))
+    ? domains.map((domain) => accessLinkRow(t('linkTagCustomDomain'), buildAccessUrl(domain, key), displayNameText))
     : [h('div', { style: { color: '#94a3b8', fontSize: '13px', padding: '8px 0' } }, t('noCustomDomain'))];
 
   const s3Rows = s3Url
-    ? [accessLinkRow(t('linkTagS3'), s3Url)]
+    ? [accessLinkRow(t('linkTagS3'), s3Url, displayNameText)]
     : [h('div', { style: { color: '#dc2626', fontSize: '12px', padding: '8px 0' } }, s3Error || t('s3LinkFailed'))];
 
   dialog.create({
@@ -2583,6 +3119,10 @@ async function logout() {
 .menu-toggle svg { width: 24px; height: 24px; }
 .topbar-mobile-actions { align-items: center; gap: 6px; }
 .domain-check-mobile { padding: 6px !important; }
+.lang-select { padding: 8px 6px; font-size: 13px; }
+.lang-select option { background: #fff; color: #334155; }
+.btn-compress-on { border-color: #fed7aa; background: #fff7ed; color: #c2410c; }
+.compress-on-dot { width: 7px; height: 7px; border-radius: 50%; background: #f38020; }
 
 .drawer-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 100; display: flex; justify-content: flex-end; }
 .drawer { width: min(80vw, 320px); height: 100%; background: #fff; box-shadow: -8px 0 30px rgba(15,23,42,.2); display: flex; flex-direction: column; }
@@ -2627,7 +3167,7 @@ async function logout() {
 .search-truncated { color: #b45309; }
 .search-more { padding: 6px 10px; font-size: 12px; }
 .search-clear-btn { margin-left: auto; border: none; background: none; color: #c2410c; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
-.refresh-btn { padding: 9px 11px; }
+.refresh-btn, .view-toggle { padding: 9px 11px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: 1px solid #e2e8f0; background: #fff; color: #334155; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
 .btn:hover { border-color: #cbd5e1; background: #f8fafc; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -2662,7 +3202,9 @@ async function logout() {
 .upload-progress { height: 6px; margin: 7px 0 5px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
 .upload-progress-bar { height: 100%; background: linear-gradient(90deg, #f38020, #ea580c); border-radius: 999px; transition: width .15s ease; }
 .upload-status-line { font-size: 11px; color: #64748b; }
-.upload-percent { color: #ea580c; font-weight: 600; }
+.upload-rate { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.upload-speed { color: #64748b; font-variant-numeric: tabular-nums; }
+.upload-percent { color: #ea580c; font-weight: 600; font-variant-numeric: tabular-nums; }
 .upload-item.is-success .upload-progress-bar { background: #16a34a; }
 .upload-item.is-success .upload-status { color: #15803d; }
 .upload-item.is-error .upload-progress-bar { background: #dc2626; }
@@ -2727,8 +3269,9 @@ tbody tr:hover td { background: #fffbf7; }
 .icon-box svg { width: 17px; height: 17px; }
 .icon-box.folder { background: #fff7ed; color: #f38020; }
 .icon-box.file { background: #f1f5f9; color: #94a3b8; }
-.icon-box.thumb { background: #f1f5f9; overflow: hidden; padding: 0; }
+.icon-box.thumb { background: #f1f5f9; overflow: hidden; padding: 0; color: #94a3b8; }
 .icon-box.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.icon-box.thumb svg { width: 17px; height: 17px; }
 .cell-muted { color: #64748b; }
 .actions-head, .actions { text-align: right; white-space: nowrap; }
 .action-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; font-size: 12px; border: 1px solid #e2e8f0; background: #fff; color: #475569; border-radius: 7px; margin-left: 6px; cursor: pointer; }
@@ -2744,6 +3287,33 @@ tbody tr:hover td { background: #fffbf7; }
 .empty-illustration svg { width: 36px; height: 36px; }
 .empty-state p { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: #334155; }
 .empty-state span { font-size: 13px; color: #94a3b8; }
+
+.entry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; padding: 16px; }
+.grid-loading { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; color: #64748b; font-size: 13px; padding: 40px 0; }
+.grid-loading .spin { width: 20px; height: 20px; animation: spin .8s linear infinite; }
+.grid-card { display: flex; flex-direction: column; border: 1px solid #eef2f7; border-radius: 12px; background: #fff; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.grid-card:hover { border-color: #fed7aa; box-shadow: 0 6px 18px rgba(243,128,32,.10); }
+.grid-card:focus-visible { outline: 2px solid #f38020; outline-offset: -2px; }
+.grid-card.selected { border-color: #f38020; background: #fffbf7; box-shadow: 0 0 0 2px rgba(243,128,32,.18); }
+.grid-preview { position: relative; height: 120px; display: flex; align-items: center; justify-content: center; background: #f8fafc; overflow: hidden; }
+.folder-card .grid-preview, .go-up-card .grid-preview { background: linear-gradient(180deg, #fff7ed, #fffbf7); }
+.grid-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.grid-icon svg { width: 30px; height: 30px; }
+.grid-icon.folder { background: #ffedd5; color: #f38020; }
+.grid-icon.file { background: #e2e8f0; color: #94a3b8; }
+.go-up-card .grid-icon.folder { background: #f1f5f9; color: #94a3b8; }
+.grid-thumb { width: 100%; height: 100%; }
+.grid-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.grid-check { position: absolute; top: 8px; left: 8px; z-index: 2; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.92); border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+.grid-check input { display: block; margin: 0; cursor: pointer; }
+.grid-info { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 6px; min-width: 0; }
+.grid-name { font-size: 13px; font-weight: 600; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid-name.entry-link { color: inherit; text-decoration: none; cursor: pointer; }
+.grid-name.entry-link:hover { color: #f38020; text-decoration: underline; }
+.grid-meta { font-size: 11px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid-actions { display: flex; align-items: center; gap: 4px; padding: 6px 10px 10px; margin-top: auto; flex-wrap: wrap; }
+.grid-actions .action-btn { margin-left: 0; padding: 5px 7px; }
+.grid-actions .action-btn svg { width: 14px; height: 14px; }
 
 .table-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; gap: 12px; flex-wrap: wrap; }
 .footer-info { font-size: 12px; color: #94a3b8; }
@@ -2770,11 +3340,11 @@ tbody tr:hover td { background: #fffbf7; }
   .upload-item { padding: 9px 10px; }
   .upload-name { font-size: 12px; }
   .upload-size { font-size: 11px; }
-  .toolbar-right { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
-  .search-box { width: 100%; }
+  .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; }
+  .search-box { flex: 1 1 100%; width: 100%; }
   .search-box input { width: 100%; }
-  .sort-box { grid-column: span 2; }
-  .breadcrumb { grid-column: span 3; }
+  .sort-box { flex: 1 1 auto; }
+  .breadcrumb { flex: 1 1 100%; }
   .search-banner { flex-wrap: wrap; }
   .bucket-menu { left: 0; right: auto; }
 
@@ -2800,6 +3370,11 @@ tbody tr:hover td { background: #fffbf7; }
   .col-actions .action-btn svg { width: 16px; height: 16px; }
   .folder-row .name-cell { padding-right: 70px; }
   .folder-row .mobile-meta { display: none; }
+  .entry-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding: 10px; }
+  .grid-preview { height: 100px; }
+  .grid-icon { width: 46px; height: 46px; }
+  .grid-icon svg { width: 26px; height: 26px; }
+  .grid-actions .action-btn { padding: 5px 6px; }
   .empty-state { padding: 40px 12px; }
   .table-footer { font-size: 12px; }
 }

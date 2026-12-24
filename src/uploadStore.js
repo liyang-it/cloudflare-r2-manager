@@ -31,6 +31,11 @@ function normalize(record) {
     parts: Array.isArray(record.parts) ? record.parts : [],
     completedBytes: Number(record.completedBytes) || 0,
     createdAt: Number(record.createdAt) || Date.now(),
+    // 本地压缩后的任务仍按原文件匹配，刷新重选原文件后再压缩一次即可续传。
+    compressed: Boolean(record.compressed),
+    sourceName: typeof record.sourceName === 'string' ? record.sourceName : '',
+    sourceSize: Number(record.sourceSize) || 0,
+    sourceLastModified: Number(record.sourceLastModified) || 0,
   };
 }
 
@@ -73,6 +78,10 @@ export function saveTasks(tasks) {
         parts: task.parts,
         completedBytes: task.completedBytes,
         createdAt: task.createdAt,
+        compressed: task.compressed,
+        sourceName: task.sourceName,
+        sourceSize: task.sourceSize,
+        sourceLastModified: task.sourceLastModified,
       }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -80,11 +89,14 @@ export function saveTasks(tasks) {
   }
 }
 
-/** 按名称、大小和修改时间为恢复任务匹配原文件。 */
+/** 按名称、大小和修改时间为恢复任务匹配原文件（压缩任务优先按原始文件信息匹配）。 */
 export function matchFile(task, file) {
+  const targetName = task.compressed && task.sourceName ? task.sourceName : task.name;
+  const targetSize = task.compressed && task.sourceSize ? task.sourceSize : task.size;
+  const targetTime = task.compressed && task.sourceLastModified ? task.sourceLastModified : task.lastModified;
   return (
-    file.name === task.name &&
-    file.size === task.size &&
-    (!task.lastModified || file.lastModified === task.lastModified)
+    file.name === targetName &&
+    file.size === targetSize &&
+    (!targetTime || file.lastModified === targetTime)
   );
 }

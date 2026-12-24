@@ -166,22 +166,27 @@ export default async function handler(req, res) {
       if (typeof uploadId !== 'string' || !uploadId) {
         return json(res, 400, { error: 'uploadId is required' });
       }
-      const out = await s3.send(
-        new ListPartsCommand({
-          Bucket: bucket,
-          Key: key,
-          UploadId: uploadId,
-          MaxParts: 1000,
-        })
-      );
-      return json(res, 200, {
-        parts: (out.Parts || []).map((part) => ({
-          partNumber: part.PartNumber,
-          etag: part.ETag,
-          size: part.Size || 0,
-        })),
-        truncated: Boolean(out.IsTruncated),
-      });
+      // 单次最多 1000 片；大文件（最多 10000 片）需按 PartNumberMarker 翻页取全。
+      const parts = [];
+      let partNumberMarker;
+      let truncated = false;
+      do {
+        const out = await s3.send(
+          new ListPartsCommand({
+            Bucket: bucket,
+            Key: key,
+            UploadId: uploadId,
+            MaxParts: 1000,
+            PartNumberMarker: partNumberMarker,
+          })
+        );
+        for (const part of out.Parts || []) {
+          parts.push({ partNumber: part.PartNumber, etag: part.ETag, size: part.Size || 0 });
+        }
+        truncated = Boolean(out.IsTruncated);
+        partNumberMarker = out.NextPartNumberMarker;
+      } while (truncated && partNumberMarker);
+      return json(res, 200, { parts, truncated });
     }
 
     if (operation === 'abortMultipart') {

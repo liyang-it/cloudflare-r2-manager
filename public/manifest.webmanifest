@@ -1,0 +1,14 @@
+{
+  "name": "Cloudflare R2 Manager",
+  "short_name": "R2 Manager",
+  "description": "Cloudflare R2 对象存储网页管理器",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#f38020",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -8,12 +8,27 @@
         <span class="topbar-sub">{{ t('console') }}</span>
       </div>
       <div class="topbar-right">
-        <button class="topbar-btn" @click="toggleLocale">
+        <button v-if="installPrompt" class="topbar-btn" @click="promptInstall" :title="t('installApp')">
           <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
           </svg>
-          {{ locale === 'zh' ? 'English' : '中文' }}
         </button>
+        <button class="topbar-btn" @click="toggleTheme" :title="t('toggleTheme')" :aria-label="t('toggleTheme')">
+          <svg v-if="theme === 'light'" viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+        </button>
+        <button class="topbar-btn" @click="toggleDensity" :title="t('toggleDensity')" :aria-label="t('toggleDensity')">
+          <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 6h16M4 12h16M4 18h16" /><path v-if="density === 'comfortable'" d="M4 9h16M4 15h16" opacity=".45" />
+          </svg>
+        </button>
+        <select class="topbar-btn lang-select" v-model="locale" @change="setLocale(locale)" :title="t('language')" :aria-label="t('language')">
+          <option v-for="item in AVAILABLE_LOCALES" :key="item.code" :value="item.code">{{ item.label }}</option>
+        </select>
         <button class="topbar-btn" @click="goHome">{{ t('backToList') }}</button>
       </div>
     </header>
@@ -82,6 +97,9 @@
                 <span class="link-tag">{{ t('linkTagCustomDomain') }}</span>
                 <div class="url-value">
                   <a :href="item.url" target="_blank" rel="noopener">{{ item.url }}</a>
+                  <button class="copy-btn" @click="openQrDialog(item.url)" :title="t('shareQr')" :aria-label="t('shareQr')">▣</button>
+                  <button class="copy-btn" @click="copyText(markdownLink(fileName, item.url))" :title="t('copyMarkdown')" :aria-label="t('copyMarkdown')">MD</button>
+                  <button class="copy-btn" @click="copyText(htmlLink(fileName, item.url))" :title="t('copyHtml')" :aria-label="t('copyHtml')">HTML</button>
                   <button class="copy-btn" @click="copyText(item.url)" :title="t('copyUrl')" :aria-label="t('copyUrl')">⧉</button>
                 </div>
               </div>
@@ -98,6 +116,9 @@
               <span class="link-tag">{{ t('linkTagS3') }}</span>
               <div class="url-value">
                 <a :href="s3Url" target="_blank" rel="noopener">{{ s3Url }}</a>
+                <button class="copy-btn" @click="openQrDialog(s3Url)" :title="t('shareQr')" :aria-label="t('shareQr')">▣</button>
+                <button class="copy-btn" @click="copyText(markdownLink(fileName, s3Url))" :title="t('copyMarkdown')" :aria-label="t('copyMarkdown')">MD</button>
+                <button class="copy-btn" @click="copyText(htmlLink(fileName, s3Url))" :title="t('copyHtml')" :aria-label="t('copyHtml')">HTML</button>
                 <button class="copy-btn" @click="copyText(s3Url)" :title="t('copyUrl')" :aria-label="t('copyUrl')">⧉</button>
               </div>
             </div>
@@ -143,12 +164,15 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, h, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { t, locale, toggleLocale } from '../i18n';
+import { t, locale, toggleLocale, setLocale, AVAILABLE_LOCALES } from '../i18n';
+import { theme, density, toggleTheme, toggleDensity } from '../prefs';
+import { installPrompt, promptInstall } from '../pwa';
 import { apiError } from '../errors';
 import { formatDateTime } from '../format';
 import { dialog, message } from '../ui';
+import { qrDataUrl, markdownLink, htmlLink } from '../share';
 
 const route = useRoute();
 const router = useRouter();
@@ -388,6 +412,27 @@ async function copyText(text) {
   }
 }
 
+/** 弹窗展示链接二维码。 */
+function openQrDialog(url) {
+  const dataUrl = qrDataUrl(url);
+  dialog.create({
+    title: t('shareQr'),
+    content: () =>
+      h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' } }, [
+        dataUrl
+          ? h('img', {
+              src: dataUrl,
+              alt: t('shareQr'),
+              style: { width: '220px', height: '220px', background: '#fff', padding: '8px', borderRadius: '10px', border: '1px solid #e2e8f0' },
+            })
+          : h('div', { style: { color: '#dc2626' } }, t('qrTitle')),
+        h('div', { style: { fontSize: '11px', color: '#94a3b8', wordBreak: 'break-all', textAlign: 'center' } }, url),
+      ]),
+    positiveText: t('qrClose'),
+    showIcon: false,
+  });
+}
+
 /** 通过隐藏链接触发浏览器下载。 */
 function triggerDownload(url) {
   const link = document.createElement('a');
@@ -474,6 +519,8 @@ onMounted(loadDetail);
 .topbar-sub { color: #94a3b8; font-size: 13px; }
 .topbar-btn { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #e2e8f0; padding: 8px 13px; border-radius: 8px; font-size: 13px; cursor: pointer; }
 .topbar-btn:hover { background: rgba(255,255,255,.12); }
+.lang-select { padding: 8px 6px; }
+.lang-select option { background: #fff; color: #334155; }
 .btn-icon { width: 16px; height: 16px; }
 
 .detail-main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
@@ -482,7 +529,7 @@ onMounted(loadDetail);
 .breadcrumb-line { font-size: 13px; color: #64748b; margin-bottom: 8px; }
 .breadcrumb-line a { color: #f38020; cursor: pointer; text-decoration: none; }
 .detail-header h1 { margin: 0; font-size: 22px; color: #0f172a; font-weight: 700; word-break: break-all; }
-.copy-btn { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 15px; padding: 2px 6px; }
+.copy-btn { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px; padding: 2px 6px; white-space: nowrap; }
 .copy-btn:hover { color: #f38020; }
 .copy-btn:focus-visible,
 .breadcrumb-line a:focus-visible,
@@ -521,7 +568,6 @@ onMounted(loadDetail);
 .link-row { align-items: center; }
 .link-tag { flex-shrink: 0; font-size: 11px; color: #94a3b8; }
 .empty-meta { color: #94a3b8; }
-.meta-list { padding: 0; }
 .preview-box { padding: 20px; text-align: center; background: #fafafa; }
 .preview-box img { max-width: 100%; max-height: 480px; border-radius: 8px; box-shadow: 0 4px 14px rgba(15,23,42,.1); }
 .preview-box audio { width: 100%; max-width: 640px; }

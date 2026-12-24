@@ -3,7 +3,8 @@ export function formatDateTime(value, locale) {
   if (!value) return '-';
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US', {
+  const intl = { zh: 'zh-CN', zh_TW: 'zh-TW', en: 'en-US', ja: 'ja-JP' }[locale] || 'zh-CN';
+  return date.toLocaleString(intl, {
     year: 'numeric',
     month: 'short',
     day: '2-digit',
