@@ -220,14 +220,32 @@ const TEXT_EXTS = new Set([
   'ini', 'xml', 'sql', 'csv', 'log', 'env', 'properties', 'dockerfile', 'gitignore',
 ]);
 
+const IMAGE_EXTS = new Set([
+  'jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'apng', 'gif', 'webp', 'bmp',
+  'avif', 'svg', 'ico', 'heic', 'heif',
+]);
+
+const AUDIO_EXTS = new Set([
+  'mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'weba', 'aif', 'aiff', 'mka',
+]);
+
+const VIDEO_EXTS = new Set([
+  'mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi', 'ogv', 'mpg', 'mpeg', '3gp', '3g2',
+]);
+
 const MEDIA_MIME_BY_EXT = {
   mp3: 'audio/mpeg',
   wav: 'audio/wav',
   ogg: 'audio/ogg',
+  oga: 'audio/ogg',
   m4a: 'audio/mp4',
   aac: 'audio/aac',
   flac: 'audio/flac',
   opus: 'audio/opus',
+  weba: 'audio/webm',
+  aif: 'audio/aiff',
+  aiff: 'audio/aiff',
+  mka: 'audio/x-matroska',
   mp4: 'video/mp4',
   webm: 'video/webm',
   mov: 'video/quicktime',
@@ -235,6 +253,10 @@ const MEDIA_MIME_BY_EXT = {
   mkv: 'video/x-matroska',
   avi: 'video/x-msvideo',
   ogv: 'video/ogg',
+  mpg: 'video/mpeg',
+  mpeg: 'video/mpeg',
+  '3gp': 'video/3gpp',
+  '3g2': 'video/3gpp2',
 };
 
 /** 根据对象 Content-Type 与扩展名推断媒体 MIME。 */
@@ -253,16 +275,16 @@ function detectPreviewType(key, contentType) {
   if (type.startsWith('audio/')) return 'audio';
   if (type.startsWith('video/')) return 'video';
   if (type.includes('pdf')) return 'pdf';
+
+  const ext = key?.split('.').pop()?.toLowerCase();
+  if (IMAGE_EXTS.has(ext)) return 'image';
+  if (AUDIO_EXTS.has(ext)) return 'audio';
+  if (VIDEO_EXTS.has(ext)) return 'video';
+  if (ext === 'pdf') return 'pdf';
+  if (TEXT_EXTS.has(ext)) return 'text';
   if (/^(text\/|application\/(json|xml|javascript|x-javascript|yaml|toml|x-sh|x-yaml))/.test(type)) {
     return 'text';
   }
-
-  const ext = key?.split('.').pop()?.toLowerCase();
-  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif', 'svg', 'ico'].includes(ext)) return 'image';
-  if (['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'opus'].includes(ext)) return 'audio';
-  if (['mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi', 'ogv'].includes(ext)) return 'video';
-  if (ext === 'pdf') return 'pdf';
-  if (TEXT_EXTS.has(ext)) return 'text';
   return 'none';
 }
 

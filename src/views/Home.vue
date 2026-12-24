@@ -476,8 +476,8 @@
                     </button>
                   </td>
                 </tr>
-                <tr v-for="obj in filteredObjects" :key="obj.key" class="entry-row">
-                  <td class="col-check">
+                <tr v-for="obj in filteredObjects" :key="obj.key" class="entry-row object-row" @click="openDetail(obj.key)">
+                  <td class="col-check" @click.stop>
                     <input
                       type="checkbox"
                       :checked="selected.has(obj.key)"
@@ -491,21 +491,21 @@
                       <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
                     </span>
                     <span v-else class="icon-box file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg></span>
-                    <a class="entry-name entry-link" href="#" @click.prevent="openDetail(obj.key)">{{ displayName(obj.key) }}</a>
+                    <a class="entry-name entry-link" href="#" @click.prevent.stop="openDetail(obj.key)">{{ displayName(obj.key) }}</a>
                   </td>
                   <td class="cell-muted col-size">{{ formatSize(obj.size) }}</td>
                   <td class="cell-muted col-time">{{ formatTime(obj.lastModified) }}</td>
                   <td class="actions col-actions">
-                    <button class="action-btn" @click="openAccessLinks(obj.key)" :title="t('accessLinks')" :aria-label="`${t('accessLinks')} ${displayName(obj.key)}`">
+                    <button class="action-btn" @click.stop="openAccessLinks(obj.key)" :title="t('accessLinks')" :aria-label="`${t('accessLinks')} ${displayName(obj.key)}`">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5" /></svg>
                     </button>
-                    <button class="action-btn" @click="handleDownload(obj.key)" :title="t('download')" :aria-label="`${t('download')} ${displayName(obj.key)}`">
+                    <button class="action-btn" @click.stop="handleDownload(obj.key)" :title="t('download')" :aria-label="`${t('download')} ${displayName(obj.key)}`">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
                     </button>
-                    <button class="action-btn" @click="handleCopyMove(obj.key)" :title="t('copyMove')" :aria-label="`${t('copyMove')} ${displayName(obj.key)}`">
+                    <button class="action-btn" @click.stop="handleCopyMove(obj.key)" :title="t('copyMove')" :aria-label="`${t('copyMove')} ${displayName(obj.key)}`">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
                     </button>
-                    <button class="action-btn" @click="handleRename(obj.key)" :title="t('rename')" :aria-label="`${t('rename')} ${displayName(obj.key)}`">
+                    <button class="action-btn" @click.stop="handleRename(obj.key)" :title="t('rename')" :aria-label="`${t('rename')} ${displayName(obj.key)}`">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
                     </button>
                   </td>
@@ -582,6 +582,7 @@
                 :key="obj.key"
                 class="grid-card object-card"
                 :class="{ selected: selected.has(obj.key) }"
+                @click="openDetail(obj.key)"
               >
                 <div class="grid-preview">
                   <label class="grid-check" @click.stop>
@@ -599,20 +600,20 @@
                   <span v-else class="grid-icon file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg></span>
                 </div>
                 <div class="grid-info">
-                  <a class="grid-name entry-link" href="#" :title="displayName(obj.key)" @click.prevent="openDetail(obj.key)">{{ displayName(obj.key) }}</a>
+                  <a class="grid-name entry-link" href="#" :title="displayName(obj.key)" @click.prevent.stop="openDetail(obj.key)">{{ displayName(obj.key) }}</a>
                   <span class="grid-meta">{{ formatSize(obj.size) }} · {{ formatTime(obj.lastModified) }}</span>
                 </div>
                 <div class="grid-actions">
-                  <button class="action-btn" @click="openAccessLinks(obj.key)" :title="t('accessLinks')" :aria-label="`${t('accessLinks')} ${displayName(obj.key)}`">
+                  <button class="action-btn" @click.stop="openAccessLinks(obj.key)" :title="t('accessLinks')" :aria-label="`${t('accessLinks')} ${displayName(obj.key)}`">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5" /></svg>
                   </button>
-                  <button class="action-btn" @click="handleDownload(obj.key)" :title="t('download')" :aria-label="`${t('download')} ${displayName(obj.key)}`">
+                  <button class="action-btn" @click.stop="handleDownload(obj.key)" :title="t('download')" :aria-label="`${t('download')} ${displayName(obj.key)}`">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
                   </button>
-                  <button class="action-btn" @click="handleCopyMove(obj.key)" :title="t('copyMove')" :aria-label="`${t('copyMove')} ${displayName(obj.key)}`">
+                  <button class="action-btn" @click.stop="handleCopyMove(obj.key)" :title="t('copyMove')" :aria-label="`${t('copyMove')} ${displayName(obj.key)}`">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
                   </button>
-                  <button class="action-btn" @click="handleRename(obj.key)" :title="t('rename')" :aria-label="`${t('rename')} ${displayName(obj.key)}`">
+                  <button class="action-btn" @click.stop="handleRename(obj.key)" :title="t('rename')" :aria-label="`${t('rename')} ${displayName(obj.key)}`">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
                   </button>
                 </div>
@@ -742,7 +743,7 @@ const uploadDoneCount = computed(
 const filteredFolders = computed(() => data.value.folders || []);
 const filteredObjects = computed(() => data.value.objects || []);
 
-const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif', 'svg', 'ico'];
+const IMAGE_EXTS = ['jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'apng', 'gif', 'webp', 'bmp', 'avif', 'svg', 'ico', 'heic', 'heif'];
 const MAX_UPLOAD_FILES = 20;
 const MAX_CONCURRENT_UPLOADS = 4;
 const MAX_UPLOAD_BYTES = 1024 * 1024 * 1024 * 1024; // 1 TiB
@@ -2229,7 +2230,8 @@ function openCompressionSettings() {
 async function prepareUploadFiles(files) {
   const settings = compressSettings.value;
   if (!settings.enabled) {
-    return { files, savedBytes: 0, compressedCount: 0 };
+    // 未开启压缩时同样返回与 files 等长的 sources，避免后续按下标取原文件信息时越界报错。
+    return { files, sources: files.map(() => null), savedBytes: 0, compressedCount: 0 };
   }
   const results = await runWithConcurrency(
     files.map((file) => async () => {
@@ -2277,7 +2279,8 @@ async function startUpload(selectedFiles) {
   try {
     const prepared = await prepareUploadFiles(selectedFiles);
     const files = prepared.files;
-    const sources = prepared.sources;
+    // sources 与 files 一一对应，缺失时补空数组，避免按下标取原文件信息时报错。
+    const sources = prepared.sources || files.map(() => null);
     if (prepared.compressedCount) {
       message.success(t('compressSaved', { count: prepared.compressedCount, saved: formatSize(prepared.savedBytes) }));
     }
@@ -2903,8 +2906,10 @@ function openDomainCheck() {
     if (item.error === 'dns') return t('domainDnsError');
     if (item.error === 'refused') return t('domainRefused');
     if (item.error === 'network') return t('domainNetworkError');
+    if (item.level === 'ok' && item.status === 403) {
+      return `${t('domainStatusRootForbidden')} · HTTP 403`;
+    }
     if (item.level === 'warn') {
-      if (item.status === 403) return `${t('domainStatusRestricted')} · HTTP 403`;
       if (item.status === 404) return `${t('domainStatusNotFound')} · HTTP 404`;
       return `${t('domainStatusWarn')} · HTTP ${item.status}`;
     }
@@ -3243,7 +3248,7 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; padding: 12px 14px; background: #f8fafc; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; font-weight: 600; }
 td { padding: 12px 14px; border-top: 1px solid #f1f5f9; font-size: 13px; color: #334155; }
 tbody tr:hover td { background: #fffbf7; }
-.folder-row { cursor: pointer; }
+.folder-row, .object-row { cursor: pointer; }
 .go-up-row .entry-name,
 .go-up-row .mobile-meta { color: #94a3b8; font-weight: 500; }
 .go-up-row .icon-box.folder { background: #f1f5f9; color: #94a3b8; }
@@ -3292,6 +3297,7 @@ tbody tr:hover td { background: #fffbf7; }
 .grid-loading { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; color: #64748b; font-size: 13px; padding: 40px 0; }
 .grid-loading .spin { width: 20px; height: 20px; animation: spin .8s linear infinite; }
 .grid-card { display: flex; flex-direction: column; border: 1px solid #eef2f7; border-radius: 12px; background: #fff; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.grid-card.object-card { cursor: pointer; }
 .grid-card:hover { border-color: #fed7aa; box-shadow: 0 6px 18px rgba(243,128,32,.10); }
 .grid-card:focus-visible { outline: 2px solid #f38020; outline-offset: -2px; }
 .grid-card.selected { border-color: #f38020; background: #fffbf7; box-shadow: 0 0 0 2px rgba(243,128,32,.18); }

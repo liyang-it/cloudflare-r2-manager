@@ -48,6 +48,8 @@ export async function checkDomains(domains) {
         const location = response.headers.get('location') || '';
         let level = 'error';
         if (status >= 200 && status < 400) level = 'ok';
+        // 公开桶根路径通常不允许列出对象，403 说明域名与证书可达，属于预期结果。
+        else if (status === 403) level = 'ok';
         else if (status >= 400 && status < 500) level = 'warn';
 
         return {

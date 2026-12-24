@@ -8,7 +8,7 @@ import { ref } from 'vue';
 const THEME_KEY = 'r2-theme';
 const DENSITY_KEY = 'r2-density';
 
-export const theme = ref('light');
+export const theme = ref('dark');
 export const density = ref('comfortable');
 
 function read(key, allowed, fallback) {
@@ -32,7 +32,8 @@ export function applyPrefs() {
 
 /** 启动时读取并应用偏好，应在 main.js 挂载前调用。 */
 export function initPrefs() {
-  theme.value = read(THEME_KEY, ['light', 'dark'], 'light');
+  // 默认夜间模式；用户手动切过的主题会保存在 localStorage，优先沿用。
+  theme.value = read(THEME_KEY, ['light', 'dark'], 'dark');
   density.value = read(DENSITY_KEY, ['comfortable', 'compact'], 'comfortable');
   applyPrefs();
 }

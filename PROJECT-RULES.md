@@ -1,6 +1,6 @@
 # 项目约束文档
 
-接手开发者请先阅读。本文件只记录**架构决策、硬性约定、代码地图和当前基线**；运行/部署说明看 `README.md`，当前未完成事项看 `AUDIT-REPORT.md`。
+接手开发者请先阅读。本文件只记录**架构决策、硬性约定、代码地图和当前基线**；运行/部署说明看 `README.md`。
 
 ## 背景与关键决策
 
@@ -16,7 +16,7 @@
 - 文件夹重命名上限 10000 个对象，后端按 5 并发分批复制、每 1000 个对象批量删除；前端展示「正在处理」与最终处理数量，避免大目录操作时用户误以为卡死。
 - 对象预览：图片/音视频/PDF 用预签名直链；文本/代码/JSON 由 `/api/preview` 返回 JSON 包装（2 MB 上限），前端以 `<pre>` 纯文本渲染，禁止 HTML 注入。
 - 首页目录支持「列表 / 大图标」两种视图，`viewMode` 保存在 `localStorage`（`r2-view-mode`）；两种视图共用同一份 `filteredFolders` / `filteredObjects`、缩略图、选择与操作函数，新增目录交互时须同步两套渲染。
-- 外观偏好集中在 `src/prefs.js`：深/浅色主题（`r2-theme`）与显示密度（`r2-density`），通过 `document.documentElement` 的 `data-theme` / `data-density` 驱动 `src/theme.css` 的全局覆盖，在 `main.js` 挂载前初始化避免闪烁。新增页面组件时须确认深色模式覆盖。
+- 外观偏好集中在 `src/prefs.js`：深/浅色主题（`r2-theme`，**默认夜间模式**）与显示密度（`r2-density`），通过 `document.documentElement` 的 `data-theme` / `data-density` 驱动 `src/theme.css` 的全局覆盖，在 `main.js` 挂载前初始化避免闪烁。新增页面组件时须确认深色模式覆盖。
 - 文案支持 4 种语言：`zh` / `zh_TW` / `en` / `ja`，统一在 `src/i18n.js` 维护，切换语言通过 `setLocale()` 并持久化到 `r2_locale`；`format.js` 按语言选择 Intl 区域。新增文案须四语同步。
 - 上传上限 1 TiB：分片大小按 `computePartSize()` 动态计算，确保不超过 S3 的 10000 片与单片 5 GiB 限制；`api/presign.js` 的 `listParts` 按 `PartNumberMarker` 翻页取全部分片。每批最多 20 个文件、并发 4 个，显示实时上传速度。每个文件上传成功后经 `scheduleListRefresh()` 防抖刷新当前目录，避免整批未完成时列表不更新。
 - 缩略图性能：`v-thumb` 指令 + IntersectionObserver 懒加载，仅对视口附近的图片请求预签名 URL 并下载原图；`generateThumbnail()` 用 `createImageBitmap` 缩放到 200px 后转 WebP/JPEG 缓存到 `thumbCache`（按 size + lastModified 命中），并发上限 3，超过 50 MB 的图片回退文件图标，SVG 直接用预签名 URL。切勿改回一次性为整页所有图片拉取原始预签名直链。
@@ -28,7 +28,7 @@
 
 1. 页面风格与 Cloudflare 官方一致，主色 Cloudflare 橙 `#f38020`（深 `#ea580c`），不要改成蓝色或其它色系。
 2. 浏览器标签图标使用 `public/favicon.svg`，`favicon.ico` 作为后备，`index.html` 同时引用；登录页品牌位目前仍用 `favicon.ico`。
-3. 界面文案统一放 `src/i18n.js`，默认中文、支持中英文切换；组件里不要写死用户可见文案。已知例外：三个页面的语言切换按钮标签仍写死为 `English` / `中文`，后续应补 i18n key。
+3. 界面文案统一放 `src/i18n.js`，支持 `zh` / `zh_TW` / `en` / `ja` 四种语言；组件里不要写死用户可见文案。语言切换用顶部栏的 `<select>`，选项文案来自 `AVAILABLE_LOCALES`，不要再写死按钮标签。
 4. `config.example.json` 只能放脱敏占位符；真实密钥只在 `config.json` / `APP_CONFIG`，绝不能提交。生产环境 `api/_lib/config.js` 目前只拒绝占位符 `sessionSecret` 和弱明文密码 `123456`；R2 凭据占位符不会自动拦截，必须由部署者自行替换。
 5. 修改完成后执行 `npm run build`，确认构建通过再交付；当前仓库没有测试用例与 CI。
 6. 新增 API 分支也要鉴权；涉及对象时校验 `bucket`，返回可映射的稳定错误码，由前端 `apiError()` 本地化，不要把原始英文错误抛给前端。
@@ -48,7 +48,7 @@
 - 登录页：Cloudflare 风格分栏布局，含失败限流与统一本地化错误提示。
 - 首页：多桶切换/创建/删除、CORS 与生命周期配置、目录浏览/分页、全桶搜索/排序（支持分页加载）、预签名上传/下载、批量 ZIP、复制/移动/重命名、拖拽上传与可恢复上传队列。
 - 详情页：图片/音视频/PDF 预览，文本/代码/JSON 预览（JSON 可格式化），预签名链接。
-- 全局：中英文切换、移动端适配、键盘与读屏语义、统一安全响应头（`vercel.json` 与 `dev-server.js` 一致）。
+- 全局：四语言切换、默认夜间模式、显示密度、移动端适配、键盘与读屏语义、统一安全响应头（`vercel.json` 与 `dev-server.js` 一致）。
 - 质量：Node 20.19+，AWS SDK 3.1183.0，Vite 8.4.1；最近一次验证 `npm audit` 0 漏洞。当前仓库没有 `test/`、`.github/` 与 `.nvmrc`，质量基线以构建与依赖审计为准。
 
 ## 代码地图
@@ -89,10 +89,9 @@
 ├── .gitignore
 ├── config.example.json        # 脱敏模板
 ├── README.md                  # 项目说明与运行、开发、部署
-├── AUDIT-REPORT.md            # 当前功能与交互问题
 └── PROJECT-RULES.md           # 本文件
 ```
 
 ## 维护方式
 
-本文件只记录稳定的架构决策、硬性约定和代码地图，**不需要每次改动都更新**。只有架构、配置结构或硬性规则变化时同步修改。已知未完成事项统一写在 `AUDIT-REPORT.md`，完成后从报告中删除即可。
+本文件只记录稳定的架构决策、硬性约定和代码地图，**不需要每次改动都更新**。只有架构、配置结构或硬性规则变化时同步修改。未完成事项在会话中跟踪，落地后同步更新本文件的基线描述。
