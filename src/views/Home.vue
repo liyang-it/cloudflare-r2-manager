@@ -17,12 +17,12 @@
           </svg>
           {{ t('domainCheck') }}
         </button>
-        <button class="topbar-btn" @click="openCloudflareConsole">
+        <a class="topbar-btn" :href="cloudflareConsoleUrl" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" />
           </svg>
           {{ t('openInCloudflare') }}
-        </button>
+        </a>
         <button v-if="installPrompt" class="topbar-btn" @click="promptInstall" :title="t('installApp')">
           <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
@@ -76,10 +76,10 @@
             <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
             {{ t('domainCheck') }}
           </button>
-          <button @click="mobileAction(openCloudflareConsole)">
+          <a :href="cloudflareConsoleUrl" target="_blank" rel="noopener noreferrer" @click="showMobileMenu = false">
             <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" /></svg>
             {{ t('openInCloudflare') }}
-          </button>
+          </a>
           <button @click="mobileAction(toggleTheme)">
             <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
             {{ t('toggleTheme') }}
@@ -1596,12 +1596,14 @@ function enterFolder(folder) {
 
 /** 打开对象详情路由。 */
 function openDetail(key) {
-  const params = new URLSearchParams({
-    bucket: currentBucket.value,
-    key,
-    prefix: prefix.value,
+  router.push({
+    path: '/detail',
+    query: {
+      bucket: currentBucket.value,
+      key,
+      prefix: prefix.value,
+    },
   });
-  window.open(`/detail?${params.toString()}`, '_blank', 'noopener');
 }
 
 /** 弹窗创建文件夹并检查同名冲突。 */
@@ -3056,19 +3058,16 @@ function openDomainCheck() {
   });
 }
 
-/** 在新标签页打开 Cloudflare R2 控制台。 */
-function openCloudflareConsole() {
-  const id = accountId.value;
+/** 构造 Cloudflare 控制台链接；账户信息缺失或仍是占位符时回退到官方后台首页。 */
+const cloudflareConsoleUrl = computed(() => {
+  const id = String(accountId.value || '').trim();
   const bucket = currentBucket.value;
-  if (!id || !bucket) {
-    message.warning(t('consoleUnavailable'));
-    return;
+  const dashboard = 'https://dash.cloudflare.com/';
+  if (!/^[a-z0-9]+$/i.test(id) || /replace|change_me/i.test(id) || !bucket) {
+    return dashboard;
   }
-  window.open(
-    `https://dash.cloudflare.com/${id}/r2/object-storage/buckets/${encodeURIComponent(bucket)}`,
-    '_blank'
-  );
-}
+  return `${dashboard}${id}/r2/object-storage/buckets/${encodeURIComponent(bucket)}`;
+});
 
 /** 移动端点击动作后关闭操作菜单并执行回调。 */
 function mobileAction(fn) {
@@ -3117,6 +3116,7 @@ async function logout() {
   display: inline-flex; align-items: center; gap: 7px;
   background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
   color: #e2e8f0; padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+  text-decoration: none;
   white-space: nowrap;
 }
 .topbar-btn:hover { background: rgba(255,255,255,.12); }
@@ -3135,8 +3135,8 @@ async function logout() {
 .drawer-header img { width: 28px; height: 28px; }
 .drawer-close { margin-left: auto; background: none; border: none; color: #cbd5e1; font-size: 18px; cursor: pointer; }
 .drawer-nav { padding: 12px 0; }
-.drawer-nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px 22px; border: none; background: none; color: #334155; font-size: 15px; text-align: left; cursor: pointer; }
-.drawer-nav button:hover { background: #fff7ed; color: #ea580c; }
+.drawer-nav button, .drawer-nav a { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px 22px; border: none; background: none; color: #334155; font-size: 15px; text-align: left; text-decoration: none; cursor: pointer; }
+.drawer-nav button:hover, .drawer-nav a:hover { background: #fff7ed; color: #ea580c; }
 
 .main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
